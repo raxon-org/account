@@ -52,6 +52,19 @@ class User
      * @throws FileWriteException
      * @throws Exception
      */
+    public static function create(App $object, object $input): object
+    {
+        $url =  $object->config('project.dir.node') . 'Data/' . 'Account.User' . $object->config('extension.json');
+        ddd($url);
+        return $input;
+    }
+
+    /**
+     * @throws ErrorException
+     * @throws ObjectException
+     * @throws FileWriteException
+     * @throws Exception
+     */
     public static function login(App $object, object $input): object
     {
         if(!property_exists($input, 'email')){
