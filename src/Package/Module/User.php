@@ -55,6 +55,10 @@ class User
     public static function create(App $object, object $input): object
     {
         $url =  $object->config('project.dir.node') . 'Data/' . 'Account.User' . $object->config('extension.json');
+        if(!File::exist($url)){
+            //only first user can be created here.
+            ddd($input);
+        }
         ddd($url);
         return $input;
     }
