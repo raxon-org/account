@@ -1,20 +1,19 @@
 <?php
 namespace Package\Raxon\Account\Module;
 
+use DateTime;
 use Defuse\Crypto\Crypto;
 use Defuse\Crypto\Exception\BadFormatException;
 use Defuse\Crypto\Exception\EnvironmentIsBrokenException;
 use Defuse\Crypto\Exception\WrongKeyOrModifiedCiphertextException;
 use Defuse\Crypto\Key;
 use Exception;
-use ErrorException as Ee;
-use DateTime;
+use ErrorException;
 use Package\Raxon\Account\Exception\AuthorizationException;
-use Raxon\Exception\UrlEmptyException;
 use Raxon\App;
+use Raxon\Exception\UrlEmptyException;
 use Raxon\Exception\FileWriteException;
 use Raxon\Exception\ObjectException;
-use Raxon\Exception\ErrorException;
 use Raxon\Module\Core;
 use Raxon\Module\File;
 use Raxon\Module\Handler;
@@ -254,40 +253,6 @@ class User
             }
             return false;
         }
-        /*
-        $repository = $connection->manager->getRepository(Entity::class);
-        $node = $repository->findOneBy(['email' => $input->email]);
-        if($node){
-            $old_status = $input->status ?? null;
-            $input->status = UserLogger::STATUS_INVALID_EMAIL_PASSWORD;
-            $count = UserLogger::count($object, $input, $node, $connection);
-            if($count >= User::BLOCK_PASSWORD_COUNT){
-                $input->status = UserLogger::STATUS_BLOCKED;
-                UserLogger::log($object, $input, $node, $connection);
-                return true;
-            }
-            if($old_status){
-                $input->status = $old_status;
-            } else {
-                unset($input->status);
-            }
-        } else {
-            $old_status = $input->status ?? null;
-            $input->status = UserLogger::STATUS_INVALID_EMAIL_PASSWORD;
-            $count = UserLogger::count($object, $input, null, $connection);
-            if($count >= User::BLOCK_EMAIL_COUNT){
-                $input->status = UserLogger::STATUS_BLOCKED;
-                UserLogger::log($object, $input, $node, $connection);
-                return true;
-            }
-            if($old_status){
-                $input->status = $old_status;
-            } else {
-                unset($input->status);
-            }
-        }
-        */
-        return false;
     }
 
     /**
@@ -719,28 +684,7 @@ class User
         ) {
             //if you want you can logout everyone from the system by changing the content of crypt_url
             $key = Core::key($crypt_url);
-            if (strlen($token) >= 1 && $token !== 'null') {
-                try {
-                    $token = base64_decode($token); // around 5900 still doesn't fit in the 4KB cookie so its in localstorage which should be subdomain level specific and around 5 MB
-                    $token = gzdecode($token);
-                    for ($i = 0; $i < User::TOKEN_DEFUSE_ROUND; $i++) {
-                        $token = Crypto::decrypt($token, $key); //around: 7650 chars doesn't fit in the 4KB cookie
-                    }
-                } catch (Exception|Ee $e) {
-                    $input = (object)[
-                        'ip' => (object)[
-                            'address' => $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'
-                        ],
-                        'token' => $token,
-                        'status' => 'You don\'t have permission to access this resource. (Error: ' . $e->getMessage() . ' Line: ' . $e->getLine() . ' File:' . $e->getFile() . ')'
-                    ];
-                    $logger = TokenLogger::log($object, $input);
-                    //need frontend-host as header
-                    throw new AuthorizationException($input->status);
-                    //                    Core::redirect($options->{'frontend-host'} . 'User/Login');
-                }
-            }
-
+            $token = User::decrypt_token($object, $token, $key);
         }
         if(
             !$token ||
@@ -875,6 +819,38 @@ class User
             return $item;
         }
         return null;
+    }
+
+    /**
+     * @throws AuthorizationException
+     */
+    public static function decrypt_token($object, $token, $key){
+        if (strlen($token) >= 1 && $token !== 'null') {
+            try {
+                $token = base64_decode($token); // around 5900 still doesn't fit in the 4KB cookie so its in localstorage which should be subdomain level specific and around 5 MB
+                $token = gzdecode($token);
+                for ($i = 0; $i < User::TOKEN_DEFUSE_ROUND; $i++) {
+                    $token = Crypto::decrypt($token, $key); //around: 7650 chars doesn't fit in the 4KB cookie
+                }
+            } catch (Exception|ErrorException $e) {
+                $input = (object)[
+                    'ip' => (object)[
+                        'address' => $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'
+                    ],
+                    'token' => $token,
+                    'status' => 'You don\'t have permission to access this resource. (Error: ' . $e->getMessage() . ' Line: ' . $e->getLine() . ' File:' . $e->getFile() . ')'
+                ];
+                try {
+                    $logger = TokenLogger::log($object, $input);
+                }
+                catch (Exception|ErrorException $e) {
+
+                }
+                //need frontend-host as header
+                throw new AuthorizationException($input->status);
+            }
+        }
+        return $token;
     }
 
     /**
