@@ -385,7 +385,8 @@ class User
         if(!$token){
             throw new AuthorizationException('Please provide a valid token...');
         }
-        $token_unencrypted = Jwt::decryptRefreshToken($object, $token);
+        //$token_unencrypted = Jwt::decryptRefreshToken($object, $token);
+        $token_unencrypted = Jwt::decrypt_refresh_token($object, $token);
         ddd($token_unencrypted);
         $claims = $token_unencrypted->claims();
         if($claims->has('user')){

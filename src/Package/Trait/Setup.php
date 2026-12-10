@@ -537,6 +537,10 @@ trait Setup {
         }
         if(!property_exists($options->token, 'crypt_url')) {
             $options_jwt->token->crypt_url = '{{config(\'project.dir.data\')}}Ssl/Defuse.key';
+            $crypt_url = $object->config('project.dir.data') . 'Ssl/Defuse.key';
+            if(!file::exist($crypt_url)) {
+                Core::key($crypt_url);
+            }
         } else {
             $options_jwt->token->crypt_url = $options->token->crypt_url;
         }
@@ -612,6 +616,10 @@ trait Setup {
         }
         if(!property_exists($options->refresh->token, 'crypt_url')) {
             $options_jwt->refresh->token->crypt_url = '{{config(\'project.dir.data\')}}Ssl/Defuse.key';
+            $crypt_url = $object->config('project.dir.data') . 'Ssl/Defuse.key';
+            if(!file::exist($crypt_url)) {
+                Core::key($crypt_url);
+            }
         } else {
             $options_jwt->refresh->token->crypt_url = $options->refresh->token->crypt_url;
         }

@@ -684,7 +684,7 @@ class User
         ) {
             //if you want you can logout everyone from the system by changing the content of crypt_url
             $key = Core::key($crypt_url);
-            $token = User::decrypt_token($object, $token, $key);
+            $token = User::decrypt_crypt_token($object, $token, $key);
         }
         if(
             !$token ||
@@ -701,9 +701,11 @@ class User
             throw new AuthorizationException('Please provide a valid token...');
         }
         if($is_refresh_token){
-            $token_unencrypted = Jwt::decryptRefreshToken($object, $token);
+//            $token_unencrypted = Jwt::decryptRefreshToken($object, $token);
+            $token_unencrypted = Jwt::decrypt_refresh_token($object, $token);
         } else {
-            $token_unencrypted = Jwt::decryptToken($object, $token);
+//            $token_unencrypted = Jwt::decryptToken($object, $token);
+            $token_unencrypted = Jwt::decrypt_token($object, $token);
         }
         $claims = $token_unencrypted->claims();
         if($claims->has('user')) {
@@ -824,7 +826,7 @@ class User
     /**
      * @throws AuthorizationException
      */
-    public static function decrypt_token($object, $token, $key){
+    public static function decrypt_crypt_token($object, $token, $key){
         if (strlen($token) >= 1 && $token !== 'null') {
             try {
                 $token = base64_decode($token); // around 5900 still doesn't fit in the 4KB cookie so its in localstorage which should be subdomain level specific and around 5 MB

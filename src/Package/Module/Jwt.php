@@ -181,7 +181,7 @@ class Jwt {
      * @throws FileWriteException
      * @throws TokenExpiredException
      */
-    public static function decryptToken(App $object, $token): UnencryptedToken
+    public static function decrypt_token(App $object, $token): UnencryptedToken
     {
         $options = [];
         $url = $object->config('project.dir.data') . 'Account/Jwt.json';
@@ -220,7 +220,7 @@ class Jwt {
      * @throws \Raxon\Exception\ObjectException
      * @throws \Raxon\Exception\FileWriteException
      */
-    public static function decryptRefreshToken(App $object, $token): UnencryptedToken
+    public static function decrypt_refresh_token(App $object, $token): UnencryptedToken
     {
         $options = [
             'refresh' => true
