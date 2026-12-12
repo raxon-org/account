@@ -84,9 +84,7 @@ class User
                 $insert = [
                     'email' => $input->email,
                     'password' => password_hash($input->password, PASSWORD_DEFAULT),
-                    'is' => (object) [
-                        'active' => 1
-                    ],
+                    'is.active' => 1,
                     'role' => [
                         $role['node']->uuid
                     ]
