@@ -91,7 +91,8 @@ class User
                         $role['node']->uuid
                     ]
                 ];
-                ddd($insert);
+                $response = $node->create($class, $node->role_system(), $insert);
+                ddd($response);
             }
             ddd($input);
         }
