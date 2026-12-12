@@ -91,6 +91,7 @@ class User
                         $role['node']->uuid
                     ]
                 ];
+                $class = 'Account.User';
                 $response = $node->create($class, $node->role_system(), $insert);
                 ddd($response);
             }
