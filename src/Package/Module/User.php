@@ -56,6 +56,29 @@ class User
         $url =  $object->config('project.dir.node') . 'Data/' . 'Account.User' . $object->config('extension.json');
         if(!File::exist($url)){
             //only first user can be created here.
+            $node = new Node($object);
+            $class = 'Account.Role';
+            $role = $node->record($class, $node->role_system(), [
+                'where' => [
+                    [
+                        'attribute' => 'name',
+                        'value' => 'ROLE_ADMIN',
+                        'operator' => '==='
+                    ],
+                ]
+            ]);
+            ddd($role);
+
+            $insert = [
+                'email' => $input->email,
+                'password' => password_hash($input->password, PASSWORD_DEFAULT),
+                'is' => (object) [
+                    'active' => 1
+                ],
+                'role' => [
+
+                ]
+            ];
             ddd($input);
         }
         ddd($url);
