@@ -81,11 +81,19 @@ class User
                 is_object($role['node']) &&
                 property_exists($role['node'], 'uuid')
             ){
+                $time = microtime(true);
                 $insert = [
                     'email' => $input->email,
                     'password' => password_hash($input->password, PASSWORD_DEFAULT),
                     'role' => [
                         $role['node']->uuid
+                    ],
+                    'is' => (object)[
+                        'active' => 0, //cannot activate immediately
+                        'loggedIn' => null,
+                        'created' => $time,
+                        'updated' => $time,
+                        'deleted' => null
                     ]
                 ];
                 $class = 'Account.User';
@@ -96,8 +104,15 @@ class User
                         'active' => 1,
                     ]
                 ];
-                return $node->patch($class, $node->role_system(), $patch);
-            }
+                $response = $node->patch($class, $node->role_system(), $patch);
+                if(
+                    array_key_exists('node', $response) &&
+                    is_object($response['node']) &&
+                    property_exists($response['node'], 'password')
+                ){
+                    $response['node']->password = '[redacted]';
+                }
+                return $response;}
         }
         return false;
     }

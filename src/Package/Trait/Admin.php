@@ -67,7 +67,11 @@ trait Admin {
             $time = microtime(true);
             $request = (object)[
                 'email' => $options->email,
-                'password' => $options->password,
+                'password' => password_hash($options->password, self::PASSWORD_HASH_TYPE,
+                    [
+                        'cost' => self::PASSWORD_HASH_COST
+                    ]
+                ),
                 'role' => [
                     $result['node']->uuid
                 ],
@@ -102,12 +106,7 @@ trait Admin {
                 'uuid' => $response['node']->uuid,
                 'is' => (object) [
                     'active' => 1,
-                ],
-                'password' => password_hash($response['node']->password, self::PASSWORD_HASH_TYPE,
-                    [
-                        'cost' => self::PASSWORD_HASH_COST
-                    ]
-                )
+                ]
             ];
             $response = $node->patch($class, $node->role_system(), $patch);
         }
@@ -142,18 +141,12 @@ trait Admin {
                     'uuid' => $response['node']->uuid,
                     'is' => (object) [
                         'active' => 1,
-                    ],
-                    'password' => password_hash($response['node']->password, self::PASSWORD_HASH_TYPE,
-                        [
-                            'cost' => self::PASSWORD_HASH_COST
-                        ]
-                    )
+                    ]
                 ];
                 $response = $node->patch($class, $node->role_system(), $patch);
             }
             return $response['node'];
         }
-
         throw new Exception('User not created');
     }
 
