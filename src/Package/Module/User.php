@@ -51,7 +51,7 @@ class User
      * @throws FileWriteException
      * @throws Exception
      */
-    public static function create(App $object, object $input): object
+    public static function create(App $object, object $input): bool | array
     {
         $url =  $object->config('project.dir.node') . 'Data/' . 'Account.User' . $object->config('extension.json');
         if(!File::exist($url)){
@@ -89,7 +89,6 @@ class User
                     ]
                 ];
                 $class = 'Account.User';
-                d($insert);
                 $response = $node->create($class, $node->role_system(), $insert);
                 $patch = [
                     'uuid' => $response['node']->uuid,
@@ -97,13 +96,10 @@ class User
                         'active' => 1,
                     ]
                 ];
-                $response = $node->patch($class, $node->role_system(), $patch);
-                ddd($response);
+                return $node->patch($class, $node->role_system(), $patch);
             }
-            ddd($input);
         }
-        ddd($url);
-        return $input;
+        return false;
     }
 
     /**
