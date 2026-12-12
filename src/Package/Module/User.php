@@ -67,18 +67,32 @@ class User
                     ],
                 ]
             ]);
-            ddd($role);
-
-            $insert = [
-                'email' => $input->email,
-                'password' => password_hash($input->password, PASSWORD_DEFAULT),
-                'is' => (object) [
-                    'active' => 1
-                ],
-                'role' => [
-
-                ]
-            ];
+            if(
+                property_exists($input, 'password') &&
+                property_exists($input, 'password_repeat')
+            ){
+                if($input->password !== $input->password_repeat){
+                    throw new Exception('Passwords do not match');
+                }
+            }
+            if(
+                is_array($role) &&
+                array_key_exists('node', $role) &&
+                is_object($role['node']) &&
+                property_exists($role['node'], 'uuid')
+            ){
+                $insert = [
+                    'email' => $input->email,
+                    'password' => password_hash($input->password, PASSWORD_DEFAULT),
+                    'is' => (object) [
+                        'active' => 1
+                    ],
+                    'role' => [
+                        $role['node']->uuid
+                    ]
+                ];
+                ddd($insert);
+            }
             ddd($input);
         }
         ddd($url);
