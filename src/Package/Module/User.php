@@ -84,7 +84,6 @@ class User
                 $insert = [
                     'email' => $input->email,
                     'password' => password_hash($input->password, PASSWORD_DEFAULT),
-                    'is.active' => 1,
                     'role' => [
                         $role['node']->uuid
                     ]
@@ -92,6 +91,13 @@ class User
                 $class = 'Account.User';
                 d($insert);
                 $response = $node->create($class, $node->role_system(), $insert);
+                $patch = [
+                    'uuid' => $response['node']->uuid,
+                    'is' => (object) [
+                        'active' => 1,
+                    ]
+                ];
+                $response = $node->patch($class, $node->role_system(), $patch);
                 ddd($response);
             }
             ddd($input);
