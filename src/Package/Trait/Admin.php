@@ -137,10 +137,12 @@ trait Admin {
                 property_exists($response['node']->is, 'active') &&
                 empty($response['node']->is->active))
             {
+                $time = microtime(true);
                 $patch = (object) [
                     'uuid' => $response['node']->uuid,
                     'is' => (object) [
                         'active' => 1,
+                        'updated' => $time
                     ]
                 ];
                 $response = $node->patch($class, $node->role_system(), $patch);
