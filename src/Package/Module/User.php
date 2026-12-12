@@ -98,10 +98,12 @@ class User
                 ];
                 $class = 'Account.User';
                 $response = $node->create($class, $node->role_system(), $insert);
+                $time = microtime(true);
                 $patch = [
                     'uuid' => $response['node']->uuid,
                     'is' => (object) [
                         'active' => 1,
+                        'updated' => $time
                     ]
                 ];
                 $response = $node->patch($class, $node->role_system(), $patch);
