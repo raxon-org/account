@@ -6,7 +6,7 @@
     "homepage": "https://raxon.org",
     "require" : {
         "raxon/framework": "*",
-        "lcobucci/jwt": "*",
+        "lcobucci/jwt": "^5.7.0",
         "lcobucci/clock": "*",
         "defuse/php-encryption": "^2.3"
     },
